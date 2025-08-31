@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div x-data="resumeUploader()" class="space-y-16">
+    <!-- Hero Section -->
+    <section class="text-center py-20 animate-fade-in-up">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-6xl md:text-8xl font-bold text-white mb-8 leading-tight">
+                Transform Your
+                <span class="bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-500 bg-clip-text text-transparent animate-pulse-soft">
+                    Resume
+                </span>
+            </h1>
+            <p class="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto leading-relaxed">
+                Get instant AI-powered feedback, ATS optimization, and actionable insights 
+                to land your dream job in tech. Join thousands who've boosted their career prospects.
+            </p>
+            <div class="flex flex-col md:flex-row gap-6 justify-center items-center">
+                <button @click="$refs.fileInput.click()" class="btn-primary text-xl px-12 py-6 group">
+                    <i class="fas fa-upload mr-3 group-hover:animate-bounce"></i>
+                    Upload Your Resume
+                </button>
+                <a href="#demo" class="text-white/90 hover:text-white text-lg underline underline-offset-4 transition-colors">
+                    See How It Works
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="glass-card p-8 md:p-16 max-w-4xl mx-auto" id="upload">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold text-white mb-4">Ready to Get Started?</h2>
+            <p class="text-white/80 text-lg">Upload your resume and get professional analysis in seconds</p>
+        </div>
+
+        <form @submit.prevent="uploadFile" class="space-y-8">
+            <div class="border-2 border-dashed border-white/30 rounded-2xl p-12 text-center hover:border-white/50 transition-colors"
+                 @dragover.prevent @drop.prevent="handleDrop($event)">
+                <input type="file" 
+                       x-ref="fileInput"
+                       @change="handleFileSelect($event)"
+                       accept=".pdf,.doc,.docx" 
+                       class="hidden">
+                
+                <div x-show="!selectedFile" class="space-y-4">
+                    <i class="fas fa-cloud-upload-alt text-6xl text-white/60"></i>
+                    <h3 class="text-2xl font-semibold text-white">Drop your resume here</h3>
+                    <p class="text-white/70">or click to browse files</p>
+                    <p class="text-sm text-white/50">Supports PDF, DOC, DOCX (Max 16MB)</p>
+                </div>
+                
+                <div x-show="selectedFile" class="space-y-4">
+                    <i class="fas fa-file-pdf text-6xl text-green-400"></i>
+                    <h3 class="text-2xl font-semibold text-white" x-text="selectedFile?.name"></h3>
+                    <p class="text-white/70">Ready to analyze!</p>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button type="submit" 
+                        :disabled="!selectedFile || analyzing"
+                        :class="!selectedFile || analyzing ? 'opacity-50 cursor-not-allowed' : ''"
+                        class="btn-primary text-xl px-16 py-6">
+                    <span x-show="!analyzing" class="flex items-center">
+                        <i class="fas fa-brain mr-3"></i>
+                        Analyze with AI
+                    </span>
+                    <span x-show="analyzing" class="flex items-center">
+                        <i class="fas fa-spinner fa-spin mr-3"></i>
+                        Analyzing...
+                    </span>
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20" id="features">
+        <div class="text-center mb-16">
+            <h2 class="text-5xl font-bold text-white mb-6">Powerful Features</h2>
+            <p class="text-xl text-white/80 max-w-2xl mx-auto">
+                Everything you need to create a standout resume that gets noticed
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="glass-card p-8 hover:transform hover:-translate-y-2 transition-all duration-300">
+                <div class="text-center">
+                    <i class="fas fa-robot text-5xl text-blue-400 mb-6"></i>
+                    <h3 class="text-2xl font-bold text-white mb-4">AI-Powered Analysis</h3>
+                    <p class="text-white/70 leading-relaxed">
+                        Advanced GPT-4 powered analysis provides deep insights into your resume's effectiveness
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 hover:transform hover:-translate-y-2 transition-all duration-300">
+                <div class="text-center">
+                    <i class="fas fa-search text-5xl text-green-400 mb-6"></i>
+                    <h3 class="text-2xl font-bold text-white mb-4">ATS Optimization</h3>
+                    <p class="text-white/70 leading-relaxed">
+                        Ensure your resume passes through Applicant Tracking Systems with keyword optimization
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 hover:transform hover:-translate-y-2 transition-all duration-300">
+                <div class="text-center">
+                    <i class="fas fa-chart-line text-5xl text-purple-400 mb-6"></i>
+                    <h3 class="text-2xl font-bold text-white mb-4">Detailed Scoring</h3>
+                    <p class="text-white/70 leading-relaxed">
+                        Get comprehensive scoring across multiple dimensions with actionable feedback
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 hover:transform hover:-translate-y-2 transition-all duration-300">
+                <div class="text-center">
+                    <i class="fas fa-bolt text-5xl text-yellow-400 mb-6"></i>
+                    <h3 class="text-2xl font-bold text-white mb-4">Instant Results</h3>
+                    <p class="text-white/70 leading-relaxed">
+                        Real-time streaming analysis provides immediate feedback as results are generated
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 hover:transform hover:-translate-y-2 transition-all duration-300">
+                <div class="text-center">
+                    <i class="fas fa-industry text-5xl text-red-400 mb-6"></i>
+                    <h3 class="text-2xl font-bold text-white mb-4">Industry-Specific</h3>
+                    <p class="text-white/70 leading-relaxed">
+                        Tailored analysis for tech roles with industry best practices and current trends
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card p-8 hover:transform hover:-translate-y-2 transition-all duration-300">
+                <div class="text-center">
+                    <i class="fas fa-mobile-alt text-5xl text-indigo-400 mb-6"></i>
+                    <h3 class="text-2xl font-bold text-white mb-4">Mobile Friendly</h3>
+                    <p class="text-white/70 leading-relaxed">
+                        Perfect responsive design works seamlessly on all devices and screen sizes
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+function resumeUploader() {
+    return {
+        selectedFile: null,
+        analyzing: false,
+        
+        handleFileSelect(event) {
+            this.selectedFile = event.target.files;
+        },
+        
+        handleDrop(event) {
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                this.selectedFile = files;
+            }
+        },
+        
+        async uploadFile() {
+            if (!this.selectedFile) return;
+            
+            this.analyzing = true;
+            const formData = new FormData();
+            formData.append('file', this.selectedFile);
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Store file text and redirect to streaming analysis
+                    sessionStorage.setItem('resumeText', result.text_content);
+                    sessionStorage.setItem('filename', result.filename);
+                    window.location.href = `/results?session_id=${result.session_id}`;
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Upload failed: ' + error.message);
+            } finally {
+                this.analyzing = false;
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

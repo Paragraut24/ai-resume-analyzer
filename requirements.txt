@@ -1,0 +1,7 @@
+Flask
+openai
+PyPDF2
+python-docx
+python-dotenv
+werkzeug
+flask-cors

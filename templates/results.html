@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div x-data="resultsPage()" x-init="startAnalysis()" class="space-y-8">
+    <!-- Loading State -->
+    <div x-show="loading" class="text-center py-20">
+        <div class="glass-card p-16 max-w-2xl mx-auto">
+            <div class="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-white mx-auto mb-8"></div>
+            <h2 class="text-4xl font-bold text-white mb-4">Analyzing Your Resume</h2>
+            <p class="text-white/70 text-xl mb-8">Our AI is reviewing your resume with the precision of a Fortune 500 recruiter...</p>
+            <div class="bg-white/20 rounded-full h-4 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-1000" 
+                     :style="`width: ${progress}%`"></div>
+            </div>
+            <p class="text-white/60 mt-4" x-text="statusMessage"></p>
+        </div>
+    </div>
+
+    <!-- Results Display -->
+    <div x-show="!loading && analysis" x-transition class="space-y-8">
+        <!-- Header -->
+        <div class="text-center glass-card p-8">
+            <h1 class="text-5xl font-bold text-white mb-4">Your Resume Analysis</h1>
+            <p class="text-white/70 text-xl" x-text="'Analysis for: ' + filename"></p>
+        </div>
+
+        <!-- Score Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8" x-show="analysis">
+            <div class="glass-card p-8 text-center">
+                <div class="score-circle mx-auto mb-6" 
+                     :class="getScoreColor(analysis?.overall_score)"
+                     x-text="analysis?.overall_score + '/100'">
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">Overall Score</h3>
+                <p class="text-white/70">Comprehensive resume evaluation</p>
+            </div>
+            
+            <div class="glass-card p-8 text-center">
+                <div class="score-circle mx-auto mb-6" 
+                     :class="getScoreColor(analysis?.ats_score)"
+                     x-text="analysis?.ats_score + '/100'">
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-2">ATS Compatibility</h3>
+                <p class="text-white/70">Applicant Tracking System optimization</p>
+            </div>
+        </div>
+
+        <!-- Detailed Analysis Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Strengths -->
+            <div class="glass-card p-8">
+                <h3 class="text-2xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-thumbs-up text-green-400 mr-3"></i>
+                    Strengths
+                </h3>
+                <ul class="space-y-4">
+                    <template x-for="strength in analysis?.strengths">
+                        <li class="flex items-start text-white/90">
+                            <i class="fas fa-check-circle text-green-400 mr-3 mt-1"></i>
+                            <span x-text="strength"></span>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+
+            <!-- Weaknesses -->
+            <div class="glass-card p-8">
+                <h3 class="text-2xl font-bold text-white mb-6 flex items-center">
+                    <i class="fas fa-exclamation-triangle text-yellow-400 mr-3"></i>
+                    Areas for Improvement
+                </h3>
+                <ul class="space-y-4">
+                    <template x-for="weakness in analysis?.weaknesses">
+                        <li class="flex items-start text-white/90">
+                            <i class="fas fa-times-circle text-yellow-400 mr-3 mt-1"></i>
+                            <span x-text="weakness"></span>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="glass-card p-8">
+            <h3 class="text-3xl font-bold text-white mb-8 flex items-center">
+                <i class="fas fa-lightbulb text-purple-400 mr-3"></i>
+                Actionable Recommendations
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <template x-for="(rec, index) in analysis?.specific_recommendations">
+                    <div class="bg-white/10 p-6 rounded-xl border border-white/20 hover:bg-white/20 transition-all">
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold mr-4 flex-shrink-0"
+                                 x-text="index + 1">
+                            </div>
+                            <p class="text-white/90 leading-relaxed" x-text="rec"></p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Additional Insights -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="glass-card p-8">
+                <h3 class="text-2xl font-bold text-white mb-4 flex items-center">
+                    <i class="fas fa-search text-blue-400 mr-3"></i>
+                    Keyword Analysis
+                </h3>
+                <p class="text-white/80 leading-relaxed" x-text="analysis?.keyword_analysis"></p>
+            </div>
+
+            <div class="glass-card p-8">
+                <h3 class="text-2xl font-bold text-white mb-4 flex items-center">
+                    <i class="fas fa-industry text-indigo-400 mr-3"></i>
+                    Industry Alignment
+                </h3>
+                <p class="text-white/80 leading-relaxed" x-text="analysis?.industry_alignment"></p>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="glass-card p-8 text-center">
+            <h3 class="text-3xl font-bold text-white mb-6">Executive Summary</h3>
+            <p class="text-xl text-white/90 leading-relaxed max-w-4xl mx-auto" x-text="analysis?.summary"></p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="text-center space-y-4 md:space-y-0 md:space-x-6 md:flex md:justify-center">
+            <a href="/" class="btn-primary inline-block">
+                <i class="fas fa-upload mr-3"></i>
+                Analyze Another Resume
+            </a>
+            <button @click="downloadReport()" class="btn-primary bg-gradient-to-r from-green-500 to-blue-500">
+                <i class="fas fa-download mr-3"></i>
+                Download Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function resultsPage() {
+    return {
+        loading: true,
+        analysis: null,
+        filename: '',
+        progress: 0,
+        statusMessage: 'Initializing analysis...',
+        
+        startAnalysis() {
+            this.filename = sessionStorage.getItem('filename') || 'resume.pdf';
+            const sessionId = new URLSearchParams(window.location.search).get('session_id');
+            const resumeText = sessionStorage.getItem('resumeText');
+            
+            if (!sessionId || !resumeText) {
+                window.location.href = '/';
+                return;
+            }
+            
+            // Simulate progress updates
+            this.simulateProgress();
+            
+            // Start streaming analysis
+            const eventSource = new EventSource(`/analyze/${sessionId}?text=${encodeURIComponent(resumeText)}`);
+            
+            eventSource.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                
+                if (data.complete) {
+                    this.analysis = data.analysis;
+                    this.loading = false;
+                    eventSource.close();
+                } else if (data.error) {
+                    alert('Analysis failed: ' + data.error);
+                    eventSource.close();
+                }
+            };
+            
+            eventSource.onerror = () => {
+                alert('Connection error. Please try again.');
+                eventSource.close();
+            };
+        },
+        
+        simulateProgress() {
+            const messages = [
+                'Extracting resume content...',
+                'Analyzing structure and formatting...',
+                'Checking ATS compatibility...',
+                'Evaluating keyword optimization...',
+                'Generating recommendations...',
+                'Finalizing analysis...'
+            ];
+            
+            let messageIndex = 0;
+            const interval = setInterval(() => {
+                this.progress = Math.min(this.progress + 15, 90);
+                this.statusMessage = messages[messageIndex % messages.length];
+                messageIndex++;
+                
+                if (this.progress >= 90) {
+                    clearInterval(interval);
+                }
+            }, 1500);
+        },
+        
+        getScoreColor(score) {
+            if (score >= 80) return 'bg-gradient-to-br from-green-400 to-green-600 text-white';
+            if (score >= 60) return 'bg-gradient-to-br from-yellow-400 to-orange-500 text-white';
+            return 'bg-gradient-to-br from-red-400 to-red-600 text-white';
+        },
+        
+        downloadReport() {
+            // Generate and download PDF report
+            const content = `
+Resume Analysis Report
+==================
+
+Overall Score: ${this.analysis.overall_score}/100
+ATS Score: ${this.analysis.ats_score}/100
+
+Strengths:
+${this.analysis.strengths.map(s => '• ' + s).join('\n')}
+
+Areas for Improvement:
+${this.analysis.weaknesses.map(w => '• ' + w).join('\n')}
+
+Recommendations:
+${this.analysis.specific_recommendations.map((r, i) => `${i + 1}. ${r}`).join('\n')}
+
+Summary: ${this.analysis.summary}
+            `;
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `resume-analysis-${Date.now()}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    }
+}
+</script>
+{% endblock %}
